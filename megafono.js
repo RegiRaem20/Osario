@@ -2,7 +2,7 @@
 /* OSARIO — Megafonía: alguien lo retransmite todo. Ve lo que pasa en la calle y lo cuenta con mucho gusto. Lo que pasa en La Olvidada no lo ve, y no lo entiende.
    Al otro lado está de cuerpo presente: detrás de una pared de ladrillo que allí tiene puerta. */
 
-OPT.mega ??= true; OPTS.push(['mega', 'Voz de la megafonía', [['Hablada', true], ['Solo texto', false]]]); drawOpts();
+if (!OPT.megT) { OPT.megT = 1; OPT.mega = false; } /* de momento solo texto: la voz grabada se enciende en Opciones */ OPTS.push(['mega', 'Voz de la megafonía', [['Hablada', true], ['Solo texto', false]]]); drawOpts();
 Object.assign(NX, {
   dindon(p, v) { AU.tone('sine', 660, .5, .1, { rev: 1 }); setTimeout(() => AU.tone('sine', 520, .8, .1, { rev: 1 }), 440); AU.noise(3.4, 1500, .02, { ty: 'bandpass', a: .2 }); },
   farfulla(p, v) { for (let i = 0; i < 15; i++) setTimeout(() => N.on && AU.tone('square', rnd(82, 140), .1, .075 * (v || 1), { lp: rnd(500, 1500), rev: 1 }), i * 145); },
