@@ -1,0 +1,9 @@
+'use strict';
+/* OSARIO — Solo en la página de pruebas: mira si hay una versión nueva. En el menú se pone al día sola; jugando no interrumpe, lo ofrece en la pausa y al morir. Las partidas viven en el navegador y no se tocan. */
+{ const mia = document.querySelector('meta[name="osario-v"]')?.content, AV = window.AVISO = { hay: null, cada: 45000 }; let recarga = 0;
+  const en = id => $(id)?.classList.contains('on'), ses = (k, v) => { try { return v === undefined ? sessionStorage.getItem(k) : sessionStorage.setItem(k, v); } catch { return null; } };
+  async function pon(mano) { if (recarga) return; const [v, t] = (ses('osario.rec') || '|0').split('|'); if (!mano && v == AV.hay.id && Date.now() - t < 300000) return; recarga = 1; ses('osario.rec', AV.hay.id + '|' + Date.now()); try { await fetch('./', { cache: 'reload' }); await fetch('index.html', { cache: 'reload' }); } catch { recarga = 0; return; } location.reload(); }
+  const boton = (id, tras) => { const b = document.createElement('button'); b.type = 'button'; b.id = id; b.hidden = true; b.onclick = () => { if (N.md != 'muerto' && N.S && N.p && viva(N.p) && !N.jefe) try { autog(); } catch { } pon(1); }; tras.after(b); return b; };
+  const B = [boton('avp', $('npausa').querySelector('[data-a="nsig"]')), boton('avm', $('ndead').querySelector('[data-a="nretry"]'))];
+  async function mira() { if (document.hidden || !navigator.onLine) return; try { const r = await fetch('version.json?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return; const j = await r.json(); if (!j.id || j.id == mia) return; AV.hay = j; B.forEach(b => { b.textContent = `Actualizar a la versión ${j.v}`; b.hidden = false; }); } catch { } }
+  setInterval(() => { if (AV.hay && en('menu') && !document.hidden) pon(0); }, 1500); setInterval(mira, AV.cada); document.addEventListener('visibilitychange', mira); setTimeout(mira, 4000); AV.mira = mira; }

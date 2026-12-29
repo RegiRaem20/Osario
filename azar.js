@@ -1,0 +1,37 @@
+'use strict';
+/* OSARIO — Ninguna partida asusta igual. Cada una nace con sus manías, y el orden en que pisas los sitios decide qué te espera en el siguiente */
+const MANIAS = ['cuarto', 'mira', 'ella', 'cosas', 'susto'];
+/* cuánto pesa cada miedo en esta partida: siempre hay uno que manda y uno que casi no aparece */
+const mania = k => { const S = N.S; if (!S) return 1; if (!S.man) { const r = azarS(S, 613), L = barajaS(MANIAS.map((_, i) => i), r), w = [1.9, 1.3, 1, .7, .4]; S.man = {}; L.forEach((i, j) => { S.man[MANIAS[i]] = w[j] * (.85 + r(.3)); }); } return S.man[k] || 1; };
+
+/* ---------- Sustos que esperan a que hagas algo ----------
+   Muy pocos: uno cada siete a quince minutos como mucho. El miedo de verdad viene de lo que se oye y de quien mira */
+const AZ = { a: null, cd: 90, t: 0, u: [], ya: [], y: [], q: 0, md: '' };
+const QUIEN = ['mhue', 'nlar', 'emud', 'eson', 'nest', 'mgri', 'narq', 'mnad'];
+function plantaS(q, dur, grita = 1) { if (!q || W.blocked(q.x, q.z)) return null; const p = N.p, k = pick(QUIEN.filter(k => k != AZ.k)); AZ.k = k; const e = crea(k, q.x, q.z, yawTo(q, p.pos), { eco: 1, inm: 1 }); e.K = { ...e.K, jefe: 1 }; e.st = 'falsa'; e.poseF = pick([NP_.alza, NP_.calma, NP_.esp]) || NP_.esp; e.sus = 1; e.toc = () => 0; if (grita) { NS.play(pick(['grito', 'chilla', 'alarido', 'mudaG', 'berrido']), q, 1); susto(1); shake(.6); vib([80, 30, 160]); } else { susto(.6); NS.play('inspira', q, 1.3); } N.mie = 1; N.S.loc = Math.min(1, (N.S.loc || 0) + .05); luego(dur, () => { if (e.gone) return; N.parp = .3; luego(.12, () => { if (!e.gone) { e.gone = 1; e.rig.dispose(); } }); }); return e; }
+const frente = (r, y = CAM.yaw) => { const p = N.p, f = dirOf(y), q = v3(p.pos.x + f.x * r, 0, p.pos.z + f.z * r); return !W.blocked(q.x, q.z) && W.los(p.chest(), q.clone().setY(1.4)) ? q : null; };
+const hecho = k => { AZ.a = null; AZ.u = [...AZ.u, k].slice(-3); AZ.n = (AZ.n || 0) + 1; AZ.ul = N.S.t; AZ.cd = rnd(420, 900) / Math.max(.5, mania('susto')) * [1.25, 1, .9, .8][OPT.dif]; N.evt = Math.max(N.evt || 0, 14); };
+const SUST = {
+  /* detrás de la puerta que abres */ puerta: { w: 3 },
+  /* al darte la vuelta de golpe */ vuelta: { w: 3, f(dt) { AZ.y.push([U.uTime.value, CAM.yaw]); while (AZ.y.length && U.uTime.value - AZ.y[0][0] > .7) AZ.y.shift(); if (AZ.y.length > 4 && Math.abs(angDiff(AZ.y[0][1], CAM.yaw)) > 1.9) { AZ.y = []; return plantaS(frente(rnd(1.5, 2.3)), rnd(.35, .7), rnd() < .6); } } },
+  /* al levantar la vista de un papel */ papel: { w: 2.4 },
+  /* se apaga la luz, y cuando vuelve no estás solo */ luz: { w: 2, f(dt) { if (!N.luz || (AZ.q -= dt) > 0) return; N.luz = 0; N.apa = 1.1; NS.play('luz'); hud(1); luego(.95, () => { if (N.md == 'juego' && viva(N.p)) plantaS(frente(rnd(1.4, 2)) || frente(1.2), .4, 1); }); return 1; } },
+  /* un muerto que no lo estaba del todo */ muerto: { w: 3, f() { const p = N.p, e = N.ene.find(e => e.st == 'dead' && !e.gone && e.rd && !e.rd.pin && !e.partido && dist2(e.pos, p.pos) < 2.3 && Math.abs(angDiff(CAM.yaw, yawTo(p.pos, e.pos))) < .8); if (!e) return; if (e.rig.hor) deshornea(e); e.rd.zz = 0; const f = dirOf(yawTo(e.pos, p.pos)); ragAdd(e, v3(f.x * 1.6, 3.4, f.z * 1.6)); luego(.5, () => { if (!e.gone && e.rd) ragAdd(e, v3(rnd(-1, 1), 1.8, rnd(-1, 1))); }); NS.play(pick(['gemido', 'chilla', 'inspira']), e.pos, 1.2); susto(.8); vib(120); return 1; } },
+  /* un golpe seco al otro lado de la pared, a tu altura */ golpe: { w: 2, f() { if (!N.den) return; const p = N.p, f = dirOf(CAM.yaw + pick([-1.2, 1.2, .5, -.5])), h = W.ray(p.pos.clone().setY(1.5), f, 2.4); if (h.t > 2.3) return; const q = v3(p.pos.x + f.x * h.t, 1.5, p.pos.z + f.z * h.t); NS.play('golpe', q, 1.7); NS.play('crac', q, .8); shake(.8); susto(.7); vib(90); burst(q, 10, DUST, { sp: 1.6, size: .06 }); return 1; } },
+  /* todo avisa y no pasa nada. A veces */ nada: { w: 2, f(dt) { if ((AZ.q -= dt) > 0) return; NS.play('inspira', null, 1.2); N.mie = Math.min(1, (N.mie || 0) + .5); N.parp = .5; return 1; } }
+};
+const tranq = () => { const p = N.p; return N.md == 'juego' && viva(p) && ['libre'].includes(p.st) && !N.jefe && !TER.on && !OBS.e && !SANT_(N.den) && N.S.hacha && !N.S.fl.fin && !sueltas().some(e => dist2(e.pos, p.pos) < 12); };
+{ const d0 = dir; dir = dt => { d0(dt); if (N.md != 'juego' || !N.p || !N.S) return; pisa(dt); if ((AZ.cd -= dt) > 0) return; if (!tranq()) { AZ.cd = Math.max(AZ.cd, 6); return; } if (!AZ.a) { const L = Object.keys(SUST).filter(k => !AZ.u.includes(k)); let t = rnd(L.reduce((a, k) => a + SUST[k].w, 0)); AZ.a = L.find(k => (t -= SUST[k].w) <= 0) || L[0]; AZ.t = rnd(45, 100); AZ.q = rnd(2, 20); AZ.y = []; return; } if ((AZ.t -= dt) < 0) { AZ.a = null; return; } const s = SUST[AZ.a]; if (s.f && s.f(dt)) hecho(AZ.a); };
+  const p0 = empuja; empuja = (d, ...a) => { const o = d.open; p0(d, ...a); if (AZ.a != 'puerta' || o || !d.open || AZ.cd > 0 || !tranq() || d.lock) return; const p = N.p, s = d.r ? v3(Math.sign(d.p.x - p.pos.x), 0, 0) : v3(0, 0, Math.sign(d.p.z - p.pos.z)); hecho('puerta'); luego(.28, () => plantaS(d.p.clone().setY(0).addScaledVector(s, 1.35), rnd(.45, .8), rnd() < .75)); };
+  const n0 = nPaso; nPaso = raw => { n0(raw); if (N.md == AZ.md) return; const de = AZ.md; AZ.md = N.md; if (N.md == 'juego' && de == 'panel' && AZ.a == 'papel' && AZ.cd <= 0 && tranq() && AZ.leo) { const q = frente(1.9) || frente(1.4); if (q) { hecho('papel'); plantaS(q, rnd(.4, .8), rnd() < .5); } } if (N.md != 'panel') AZ.leo = 0; };
+  const l0 = lee; lee = (...a) => { AZ.leo = 1; return l0(...a); }; }
+
+/* ---------- Lo que pisas antes cambia lo que viene después ---------- */
+/* S.zor: los sitios en el orden en que los has visto. El mismo barrio, visitado el segundo o el sexto, no te recibe igual */
+function pisa() { const S = N.S, p = N.p; if (S.esp || !S.hacha || S.t < 60) return; const i = barD(p.pos); if (i < 0 || (S.zor ||= []).includes(i)) return; S.zor.push(i); const n = S.zor.length, r = azarS(S, 900 + i * 31 + n * 7 + (S.zor.at(-2) ?? 0) * 101), L = MANIAS.concat('calma', 'calma'); let t = r(L.reduce((a, k) => a + (k == 'calma' ? .8 : mania(k)), 0)); const k = L.find(k => (t -= k == 'calma' ? .8 : mania(k)) <= 0) || 'calma'; AZ.z = k;
+  if (k == 'calma') { AZ.cd += 90; TER.cd += 80; OBS.t += 60; } else if (k == 'cuarto') TER.cd = Math.min(TER.cd, 4); else if (k == 'mira') { OBS.t = Math.min(OBS.t, rnd(6, 30)); OBS.k = Object.keys(SENOR)[(i + n + r(9) | 0) % 5]; } else if (k == 'ella') { const M = muS(); if (S.t > 150) M.vuelve = Math.min(M.vuelve || 0, rnd(4, 25)); M.rec = 0; } else if (k == 'cosas') N.evt = Math.min(N.evt ?? 40, rnd(4, 14)); else if (S.t - (AZ.ul ?? -999) > 330) AZ.cd = Math.min(AZ.cd, rnd(5, 40)); }
+{ const e0 = entra; entra = () => { Object.assign(AZ, { a: null, ul: N.S?.t ?? 0, cd: rnd(260, 560), u: [], y: [], z: '' }); e0(); if (N.S && N.md != 'menu') { AZ.cd /= mania('susto'); TER.cd /= mania('cuarto'); OBS.t /= mania('mira'); } };
+  const c0 = encierra; encierra = (R, k) => { c0(R, k); TER.cd /= mania('cuarto'); }; const a0 = asoma; asoma = k => { const e = a0(k || OBS.k); OBS.k = null; return e; };
+  const s0 = suceso; suceso = k => { if (!k && rnd() < .3 * mania('cosas')) { const L = ['vuela', 'silla', 'puertas', 'pared'].filter(q => SUC[q].si() && !(N.evu || []).includes(q)); if (L.length) k = pick(L); } return s0(k); }; }
+/* nadie de los que solo asustan recibe ni da golpes */
+{ const h0 = herir; herir = (e, ...a) => e.sus ? undefined : h0(e, ...a); const m0 = mata; mata = (e, ...a) => e.sus ? undefined : m0(e, ...a); }
