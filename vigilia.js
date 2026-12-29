@@ -193,7 +193,7 @@ function nPaso(raw) {
 
 /* ---------- Entrada ---------- */
 let npb = []; const NT = { st: null, lk: null, x: 0, z: 0, atq: 0 };
-const nk = { Space: 'esq', KeyE: 'uso', KeyF: 'luz', KeyQ: 'venda', KeyX: 'arma' };
+const nk = { Space: 'esq', KeyE: 'uso', KeyV: 'luz', KeyQ: 'venda', KeyX: 'arma' };
 function nEntrada(dt) { const i = N.in, k = I.k; if (N.ent !== i) { N.ent = i; } i.p = i.q || {}; i.q = {}; let x = (k.KeyD || k.ArrowRight ? 1 : 0) - (k.KeyA || k.ArrowLeft ? 1 : 0), z = (k.KeyS || k.ArrowDown ? 1 : 0) - (k.KeyW || k.ArrowUp ? 1 : 0); let cor = k.ShiftLeft || k.ShiftRight; i.lx ||= 0; i.ly ||= 0; if (NT.st != null) { x = NT.x; z = NT.z; cor = NT.far; } if (N.cor) cor = 1;
   const g = navigator.getGamepads && [...navigator.getGamepads()].find(p => p && p.connected && p.mapping == 'standard'); I.pad = 0; if (g) { const d = v => Math.abs(v) < .17 ? 0 : (v - Math.sign(v) * .17) / .83, B = n => g.buttons[n]?.value > .4; const a = d(g.axes[0]), b = d(g.axes[1]), c = d(g.axes[2]), e = d(g.axes[3]); if (a || b) { x = a; z = b; } if (a || b || c || e) I.pad = 1; i.lx += c * dt * 2.8; i.ly += e * dt * 2; if (B(6) || B(10)) cor = 1; for (const [n, q] of [[1, 'uso'], [7, 'tiro'], [5, 'tiro'], [3, 'venda'], [12, 'luz'], [11, 'luz'], [4, 'arma']]) if (B(n) && !npb[n]) i.p[q] = 1; if (B(0)) { if (!NT.ges) { NT.ges = 1; pulsaE(1); } } else if (NT.ges) { NT.ges = 0; pulsaE(0); } if (B(2)) { if (!NT.gat) { NT.gat = 1; pulsaA(1); } } else if (NT.gat) { NT.gat = 0; pulsaA(0); } if (B(9) && !npb[9]) nPausa(); npb = g.buttons.map((_, n) => B(n)); }
   const l = Math.hypot(x, z); if (l > 1) { x /= l; z /= l; } i.x = x; i.z = z; i.cor = cor; if (NT.atq && performance.now() - NT.atq > 300) { NT.atq = 0; i.p.fuerte = 1; } }

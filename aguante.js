@@ -26,7 +26,7 @@ const retro = (e, k = 5) => { if (['roto', 'rod', 'tirado', 'victima'].includes(
 { const r0 = rompeP; rompeP = (...a) => conCtx('', () => r0(...a)); }
 
 /* ---------- La patada: su propio botón ---------- */
-nk.KeyV = 'pat';
+nk.KeyF = 'pat';
 { const b = document.createElement('button'); b.className = 'nb'; b.dataset.k = 'pat'; b.style.cssText = '--c:#5d3b22;width:76px;height:76px;right:214px;bottom:98px'; b.innerHTML = '<b>Patada</b><small>rompe guardia</small>'; { const s = document.createElement('style'); s.textContent = '@media(orientation:portrait){.nb[data-k=pat]{right:150px!important;bottom:212px!important}}'; document.head.appendChild(s); } const u = document.querySelector('.nb[data-k=uso]'); u.parentNode.insertBefore(b, u); b.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); NT.ult = performance.now(); if (enJ()) nq('pat'); });
   const n0 = nEntrada; let an = 0; nEntrada = dt => { n0(dt); const g = I.pad ? [...(navigator.getGamepads?.() || [])].find(p => p && p.connected && p.mapping == 'standard') : null, v = g?.buttons[5]?.value > .4; if (v) N.in.p.tiro = g.buttons[7]?.value > .4 ? N.in.p.tiro : 0; if (v && !an) N.in.p.pat = 1; an = v; }; }
 function lanzaP(p) { const d = blancoV(2.4) ? null : puertaP(p, 1.75), b = d ? null : blanco(3); gasta(N.S.hacha ? 15 : 13); p.did = 0; p.ty = d ? d.ca : b ? yawTo(p.pos, b.pos) : N.mv > .2 ? N.my : p.yaw; if (d) { PU.f = 1; PU.d = d; } else PU.f = 0; NT.man = 0; NT.atq = 0; p.set('patea'); NS.play('silba'); }
