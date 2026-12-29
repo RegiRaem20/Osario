@@ -1,6 +1,6 @@
 'use strict';
 /* OSARIO — Rendimiento a la vista: un contador opcional en la partida y una pantalla en Pausa pensada para mandarla en una captura */
-const VERSION = '2.14';
+const VERSION = '2.15';
 const MED = { n: 0, N: 900, t: new Float32Array(900), c: new Float32Array(900), d: new Float32Array(900), u: 0, par: [], pro: 0, el: null, gpu: '' };
 /* solo cuenta mientras se juega: la pausa y las cargas ensucian la media */
 window.mideImg = (now, c, d) => { const q = now - MED.u, an = MED.md; MED.u = now; MED.md = N.md; if (N.md != 'juego' || an != 'juego' || document.hidden || q > 5000) return; const i = MED.n++ % MED.N; MED.t[i] = q; MED.c[i] = c; MED.d[i] = d; if (q > 250) { const p = N.p?.pos; MED.par.push([Math.round(q), Math.round(c), Math.round(d), N.zo || '', p ? Math.round(p.x) + ',' + Math.round(p.z) : '']); if (MED.par.length > 40) MED.par.shift(); }

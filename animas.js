@@ -54,10 +54,10 @@ function bancoUpd(dt) {
 }
 
 /* ---------- Morir: tus turnos se quedan en tu estatua ---------- */
-{ const m0 = muereJ; muereJ = (e, d) => { const S = N.S, p = N.p; m0(e, d); const n = S.turnos || 0; S.perd = 0; if (n > 0) S.tum = [p.pos.x, p.pos.z, n]; else if (S.tum) S.perd = 1; S.turnos = 0; S.caid = (S.caid || 0) + 1; S.mu = S.mu.filter(i => FIJOS.test(i)); const f = S.fl; S.vig = f.f3 || f.f1 && !f.v1x || f.rev && !f.v2x ? 1 : 0; const b = ponB(S.banco); S.pos = [b.sx, b.sz, b.y]; S.hp = vidaM(); S.vendas = Math.max(S.vendas, 1); store.set('fila', S); $('sub').classList.remove('on'); rotulo('Has muerto', '', 'm'); $('ndt').textContent = n > 0 ? `Tus ${n} cenizas te esperan donde has caído. Si mueres antes de recogerlas, se pierden.` : 'No llevabas cenizas encima.'; }; }
+{ const m0 = muereJ; muereJ = (e, d) => { const S = N.S, p = N.p; m0(e, d); const n = S.turnos || 0; S.perd = 0; if (n > 0) S.tum = [p.pos.x, p.pos.z, n];  S.turnos = 0; S.caid = (S.caid || 0) + 1; S.mu = S.mu.filter(i => FIJOS.test(i)); const f = S.fl; S.vig = f.f3 || f.f1 && !f.v1x || f.rev && !f.v2x ? 1 : 0; const b = ponB(S.banco); S.pos = [b.sx, b.sz, b.y]; S.hp = vidaM(); S.vendas = Math.max(S.vendas, 1); store.set('fila', S); $('sub').classList.remove('on'); rotulo('Has muerto', '', 'm'); $('ndt').textContent = n > 0 ? `Tus ${n} cenizas te esperan donde has caído. Si vuelves a caer con otras encima, estas se pierden.` : S.tum ? `No llevabas nada encima. Tus ${S.tum[2]} cenizas siguen donde cayeron.` : 'No llevabas cenizas encima.'; }; }
 function estatua() {
   if (N.tum) { W.g.remove(N.tum.root); N.tum = null; } const t = N.S.tum; if (!t) return; const R = new Rig('neli', 1.02), M = nChar(); R.root.traverse(o => { if (o.isMesh) o.material = M; }); M.uniforms.uTint.value.set(2.2, 2.15, 2); scene.remove(R.shadow); W.g.add(R.root); R.cur.set(NP_.reza); R.root.position.set(t[0], 0, t[1]); R.apply(); N.tum = R; const l = addLight(t[0], .8, t[1], 5, [.6, .75, .5], { fl: 9 });
-  cosa('tum', t[0], t[1], ['Recoger', t[2] + ' cenizas'], c => { const n = N.S.tum[2]; N.S.tum = null; N.it = N.it.filter(q => q != c); if (c.m) W.g.remove(c.m); polvo(R.root.position, [.9, .9, .84]); W.g.remove(R.root); N.tum = null; l.r = .01; NS.play('alma'); cobra(n); decir('', 'Te devuelves lo tuyo.', 2.2); autog(); }, { y: 1.75, r: 1.8 });
+  cosa('tum', t[0], t[1], ['Recoger', t[2] + ' cenizas'], c => { const n = N.S.tum?.[2] ?? t[2]; N.S.tum = null; N.it = N.it.filter(q => q != c); if (c.m) W.g.remove(c.m); polvo(R.root.position, [.9, .9, .84]); W.g.remove(R.root); N.tum = null; l.r = .01; NS.play('alma'); cobra(n); decir('', 'Te devuelves lo tuyo.', 2.2); autog(); }, { y: 1.75, r: 1.8 });
 }
 /* guardado automático lejos del peligro */
 function autog() { const p = N.p, S = N.S; if (!p || !viva(p) || N.jefe || N.fila) return; guarda(); }
@@ -119,7 +119,7 @@ function rotulo(t, s, c) { const e = $('nrot'); e.className = c || ''; e.innerHT
 { const d0 = dir; dir = dt => { d0(dt); if (N.md != 'juego') return; const p = N.p, S = N.S, x = p.pos.x, z = p.pos.z; volUpd(dt); if (N.co$) { N.co$[1] -= dt; if (N.co$[1] <= 0) { N.co$ = null; hud(1); } } const q = ZON.find(q => x > q[1] && x < q[3] && z > q[2] && z < q[4]); if (q && q[0] != N.zo) { N.zc = (N.zn == q[0] ? N.zc : 0) + dt; N.zn = q[0]; if (N.zc > 1.1) { N.zo = q[0]; N.zc = 0; if (S.t > 6 && !N.jefe) rotulo(q[0]); } }
   N.ag_ -= dt; if (N.ag_ <= 0) { N.ag_ = 25; if (!N.jefe && !sueltas().some(e => dist2(e.pos, p.pos) < 14)) autog(); }
   if (N.er && !N.jefe && !S.fl.f3 && N.den != 'er' && sueltas().filter(e => dist2(e.pos, p.pos) < 18).length == 0 && x > -60) { N.er = 0; vigilia(0); }
-  if (S.perd) { S.perd = 0; S.tum = null; } }; }
+  S.perd = 0; }; }
 { const n0 = nPaso; nPaso = raw => { if (N.md == 'banco') return bancoUpd(raw); if (N.md == 'muerto') volUpd(raw * .5); n0(raw); }; const pa = nPausa; nPausa = () => { if (N.md == 'juego' && !sueltas().some(e => dist2(e.pos, N.p.pos) < 14)) autog(); pa(); }; }
 
 /* ---------- Pantalla ---------- */
