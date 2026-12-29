@@ -12,8 +12,9 @@ if (MOV) {
     if (LIM.L.length) { const Q = []; LIM.L = LIM.L.filter(e => { if (e.gone) return false; if (!cerca(e, R, 11)) return true; Q.push(e); return false; }); Q.forEach(vuelveE); }
     const D = new Set; for (const e of N.ene) if (puede(e) && !cerca(e, S, 14)) { D.add(e); duerme(e); } if (D.size) { N.ene = N.ene.filter(e => !D.has(e)); G.agents = G.agents.filter(e => !D.has(e)); } }
   { const n0 = nPaso; nPaso = raw => { n0(raw); if (N.md == 'juego' && N.p && N.S?.hacha && (t -= raw) <= 0) { t = .25; revisa(); } }; }
-  /* tras la niebla no hace falta mover los huesos de nadie */
-  { const s0 = Agent.prototype.sync; Agent.prototype.sync = function () { if (this != N.p && N.on && N.md == 'juego' && !this.rd && !this.K.jefe && this.st != 'dead') { const x = this.pos.x - camera.position.x, z = this.pos.z - camera.position.z, F = NU.uNF.value.y + 7; if (x * x + z * z > F * F) { this.rig.root.position.set(this.pos.x, this.y, this.pos.z); this.rig.root.rotation.y = this.yaw; return; } } s0.call(this); }; }
+  const CF_ = { x: 0, z: -1 }; { const n0 = nPaso; nPaso = raw => { const e = camera.matrixWorld.elements, l = Math.hypot(e[8], e[10]) || 1; CF_.x = -e[8] / l; CF_.z = -e[10] / l; n0(raw); }; }
+  /* tras la niebla, o a la espalda de la cámara, no hace falta mover los huesos de nadie */
+  { const s0 = Agent.prototype.sync; Agent.prototype.sync = function () { if (this != N.p && N.on && N.md == 'juego' && !this.rd && !this.K.jefe && this.st != 'dead') { const x = this.pos.x - camera.position.x, z = this.pos.z - camera.position.z, F = NU.uNF.value.y + 7, d = x * x + z * z; if (d > F * F || d > 49 && this != N.p.gr && this != N.p.ob && x * CF_.x + z * CF_.z < -3) { this.rig.root.position.set(this.pos.x, this.y, this.pos.z); this.rig.root.rotation.y = this.yaw; return; } } s0.call(this); }; }
   /* los marcadores no necesitan treinta repasos por segundo */
   { const h0 = hud; let k = 0; hud = f => { if (f || N.md != 'juego' || ++k % 3 == 0) h0(f); }; }
 }
