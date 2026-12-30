@@ -44,4 +44,12 @@ HILO.unshift(['Qué te ha pedido el padre', [
 /* ---------- El cura ya se ha presentado ---------- */
 { const V = VEC.nic, L0 = V.L, o0 = V.ops, N1 = ['¿Todavía aquí? Mejor. Con los nervios no te lo dije: soy Nicanor. Fui cura, y lo sigo siendo los días que me acuerdo.']; let A = null, B = null;
   V.L = S => { const L = L0(S); if (!S.fl.mis || S.npc.nic.fa !== 0) return L; if (A != L) { A = L; B = [N1[0], ...L.slice(1)]; } return B; };
-  V.ops = S => { const o = o0(S), n = CARAS6(S); if (S.fl.mis && !S.esp && n < 6) o.push(['Que te repita el encargo', 'Las llaves y la gente', () => diV('nic', `${n ? `Llevas ${n} de las seis caras. Las que faltan` : 'Las seis caras. Una fue a la Casa de Socorro, al norte de esta calle, y las demás'} las guarda el pueblo: pregunta a quien respire. Con las seis se abre la Puerta, al norte. Cruzas y acabas con los cinco.\n\nY la gente, Simón. Tráemela. No la dejes para luego.`)]); return o; }; }
+  V.ops = S => { const o = o0(S), n = CARAS6(S); if (S.fl.mis && !S.esp && n < 6) o.push(['Que te repita el encargo', 'Las llaves y la gente', () => diV('nic', `${n ? `Llevas ${n} de las seis caras. Las que faltan` : 'Las seis caras. Una fue a la Casa de Socorro, al norte de esta calle, y las demás'} las guarda el pueblo: pregunta a quien respire. Con las seis se abre la Puerta, al norte. Cruzas y acabas con los cinco.\n\nY la gente, Simón. Tráemela. No la dejes para luego. Por cada uno que entre, la lumbre te dará ceniza.`)]); return o; }; }
+
+/* ---------- Cada alma, su ceniza ----------
+   Se cobra dentro de La Olvidada y una sola vez por vecino, venga contigo o por su cuenta. Cuantos más hay ya, más vale el siguiente.
+   Quien llegó mientras estabas fuera, o en una partida anterior a esto, se cobra al entrar. */
+const cenAlma = n => 250 + 50 * n; let almT = 0;
+{ const d0 = dir; dir = dt => { d0(dt); const S = N.S, p = N.p; if (N.md != 'juego' || N.den != 'sn' || N.jefe || !viva(p) || (almT -= dt) > 0) return; almT = .3;
+  const id = Object.keys(S.npc).find(k => k != 'nic' && VEC[k] && S.npc[k].san && !S.npc[k].m && !S.npc[k].alm); if (!id) return; S.npc[id].alm = 1; S.almN = (S.almN || 0) + 1; almT = 1.3;
+  const e = N.ene.find(e => e.vec == id && viva(e)); cobra(cenAlma(S.almN), e && dist2(e.pos, p.pos) < 24 ? e.chest() : v3(-58, 1.2, 79)); NS.play('brasa', e?.pos); hud(1); guarda(); }; }
